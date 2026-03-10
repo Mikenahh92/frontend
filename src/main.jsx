@@ -8,6 +8,7 @@ function App() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [healthStatus, setHealthStatus] = useState(null);
 
   const fetchLightState = useCallback(async () => {
     try {
@@ -44,6 +45,13 @@ function App() {
     return () => clearInterval(interval);
   }, [fetchLightState, fetchEvents]);
 
+  useEffect(() => {
+    fetch(`${API_BASE}/api/health`)
+      .then((res) => res.json())
+      .then((data) => setHealthStatus(data))
+      .catch((err) => console.error("Failed to fetch health status:", err));
+  }, []);
+
   const handleToggle = async () => {
     setLoading(true);
     setError(null);
@@ -72,6 +80,15 @@ function App() {
   return (
     <main style={styles.container}>
       <h1 style={styles.title}>Arduino Light Dashboard</h1>
+
+      {/* Simulation Mode Indicator */}
+      {healthStatus && (
+        <p style={styles.simulationIndicator}>
+          {healthStatus.simulationMode
+            ? "Simulation Mode"
+            : "Connected to Hardware"}
+        </p>
+      )}
 
       {/* Light Status Indicator */}
       <section style={styles.statusSection}>
@@ -153,6 +170,12 @@ const styles = {
     marginBottom: "24px",
     textAlign: "center",
     color: "#1f2937",
+  },
+  simulationIndicator: {
+    textAlign: "center",
+    color: "#666",
+    fontSize: "14px",
+    marginBottom: "16px",
   },
   sectionTitle: {
     fontSize: "18px",
